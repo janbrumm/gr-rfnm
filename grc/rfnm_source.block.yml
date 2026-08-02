@@ -1,0 +1,99 @@
+id: rfnm_source
+label: RFNM Source
+category: '[RFNM]'
+flags: [python, throttle]
+
+parameters:
+- id: dev
+  label: Device
+  dtype: string
+  default: ''
+- id: samp_rate
+  label: Sample Rate (Sps)
+  dtype: real
+  default: samp_rate
+- id: channels
+  label: RX Channels
+  dtype: raw
+  default: '[0]'
+- id: freq
+  label: Frequency (Hz)
+  dtype: real
+  default: 100e6
+- id: gain
+  label: Gain (dB)
+  dtype: real
+  default: '0'
+- id: antenna
+  label: Antenna
+  dtype: string
+  default: ''
+  hide: ${ 'part' if not antenna else 'none' }
+- id: bandwidth
+  label: Bandwidth (Hz)
+  dtype: real
+  default: '0'
+  hide: ${ 'part' if bandwidth == 0 else 'none' }
+- id: dc_offset_auto
+  label: Auto DC Offset
+  dtype: bool
+  default: 'True'
+  options: ['True', 'False']
+  hide: part
+- id: fm_notch
+  label: FM Notch
+  dtype: enum
+  default: "'auto'"
+  options: ["'auto'", "'on'", "'off'"]
+  option_labels: [Auto, 'On', 'Off']
+  hide: part
+
+inputs:
+- domain: message
+  id: cmd
+  optional: true
+
+outputs:
+- domain: stream
+  dtype: complex
+  multiplicity: ${ len(channels) if isinstance(channels, (list, tuple)) else 1 }
+
+templates:
+  imports: from gnuradio import rfnm
+  make: |-
+    rfnm.source(${dev}, ${samp_rate}, ${channels} if isinstance(${channels}, (list, tuple)) else [${channels}], ${freq}, ${gain}, ${antenna}, ${bandwidth}, ${dc_offset_auto})
+    self.${id}.set_fm_notch(${fm_notch})
+  callbacks:
+  - set_samp_rate(${samp_rate})
+  - set_freq(${freq})
+  - set_gain(${gain})
+  - set_antenna(${antenna})
+  - set_bandwidth(${bandwidth})
+  - set_fm_notch(${fm_notch})
+
+documentation: |-
+  Streams complex float samples from one or more RX channels of an RFNM device
+  through librfnm. One output port per requested channel (ascending channel order).
+
+  Device: "" first device found, "local" (running on the RFNM itself),
+  "usb[:SERIAL]", "eth:IP", or a bare USB serial number.
+
+  Sample Rate: any rate in 1 kHz steps within the device-reported range
+  (validated by the device). Changing it at runtime reclocks the baseband
+  processor: the stream restarts and the retune can take several seconds.
+
+  RX Channels: python list of device channel numbers, e.g. [0] or [0, 1].
+  With more than one channel, the GRC-generated variable callbacks control
+  channel [0]; address the other ports through the cmd message port or the
+  per-port python API (set_freq(f, port), ...).
+
+  Bandwidth: analog filter bandwidth in Hz; 0 tracks the sample rate with the
+  driver-suggested bandwidth.
+
+  The cmd message port accepts a PMT dict (or one (key . value) pair) with the
+  UHD-style keys freq, gain, antenna, bandwidth, rate and chan ("chan" selects
+  the output port, default: all). rx_time / rx_rate / rx_freq tags are emitted
+  on start, after configuration changes and after a transport overflow; a
+  rising drop count is also logged (the stream has a gap at that point).
+
+file_format: 1

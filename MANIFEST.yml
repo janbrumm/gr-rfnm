@@ -1,0 +1,21 @@
+title: gr-rfnm
+version: 1.0
+brief: GNU Radio support for RFNM software-defined radios via librfnm
+tags:
+  - sdr
+  - rfnm
+  - hardware
+author:
+  - RFNM <noreply@rfnm.com>
+copyright_owner:
+  - RFNM
+license: GPL-3.0-or-later
+gr_supported_version:
+  - "3.10"
+repo:
+website: https://rfnm.com
+description: |-
+  Out-of-tree module for RFNM devices. Provides a multi-channel RX source block
+  built on librfnm v2 with runtime tuning, a UHD-style cmd message port and
+  rx_time/rx_rate/rx_freq stream tags.
+file_format: 1
