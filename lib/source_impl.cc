@@ -267,7 +267,7 @@ int16_t source_impl::user_bw_mhz(double bandwidth)
 void source_impl::warn_transport_budget() const
 {
 	const auto* transport_status = device_->get_transport_status();
-	const int64_t needed_mbps = (int64_t)((double)samp_rate_ * 24.0 / 1e6);
+	const int64_t needed_mbps = (int64_t)((double)samp_rate_ * (double)channels_.size() * 24.0 / 1e6);
 	if(transport_status->transport != librfnm::TRANSPORT_LOCAL && needed_mbps > transport_status->theoretical_mbps) {
 		d_logger->warn("the requested sample rate needs {} Mbps but the transport supports {} Mbps; expect drops", needed_mbps, transport_status->theoretical_mbps);
 	}
